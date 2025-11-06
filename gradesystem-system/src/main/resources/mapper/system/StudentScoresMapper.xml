@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gradesystem.system.mapper.StudentScoresMapper">
+    
+    <resultMap type="StudentScores" id="StudentScoresResult">
+        <result property="id"    column="id"    />
+        <result property="studentId"    column="student_id"    />
+        <result property="subject"    column="subject"    />
+        <result property="score"    column="score"    />
+        <result property="semester"    column="semester"    />
+    </resultMap>
+
+    <sql id="selectStudentScoresVo">
+        select id, student_id, subject, score, semester from student_scores
+    </sql>
+
+    <select id="selectStudentScoresList" parameterType="StudentScores" resultMap="StudentScoresResult">
+        <include refid="selectStudentScoresVo"/>
+        <where>  
+            <if test="studentId != null "> and student_id = #{studentId}</if>
+            <if test="subject != null  and subject != ''"> and subject = #{subject}</if>
+            <if test="score != null "> and score = #{score}</if>
+            <if test="semester != null  and semester != ''"> and semester = #{semester}</if>
+        </where>
+    </select>
+    
+    <select id="selectStudentScoresById" parameterType="Long" resultMap="StudentScoresResult">
+        <include refid="selectStudentScoresVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertStudentScores" parameterType="StudentScores" useGeneratedKeys="true" keyProperty="id">
+        insert into student_scores
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="studentId != null">student_id,</if>
+            <if test="subject != null and subject != ''">subject,</if>
+            <if test="score != null">score,</if>
+            <if test="semester != null">semester,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="studentId != null">#{studentId},</if>
+            <if test="subject != null and subject != ''">#{subject},</if>
+            <if test="score != null">#{score},</if>
+            <if test="semester != null">#{semester},</if>
+         </trim>
+    </insert>
+
+    <update id="updateStudentScores" parameterType="StudentScores">
+        update student_scores
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="studentId != null">student_id = #{studentId},</if>
+            <if test="subject != null and subject != ''">subject = #{subject},</if>
+            <if test="score != null">score = #{score},</if>
+            <if test="semester != null">semester = #{semester},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStudentScoresById" parameterType="Long">
+        delete from student_scores where id = #{id}
+    </delete>
+
+    <delete id="deleteStudentScoresByIds" parameterType="String">
+        delete from student_scores where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectStudentScoresByStudentIdAndSubjectAndSemester" resultMap="StudentScoresResult">
+        <include refid="selectStudentScoresVo"/>
+        where student_id = #{studentId} and subject = #{subject} and semester = #{semester}
+    </select>
+</mapper>
